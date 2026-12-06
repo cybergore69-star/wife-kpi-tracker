@@ -1,15 +1,17 @@
 {
   "name": "KPI & Commission — Affi",
-  "short_name": "KPI Affi",
+  "short_name": "KPI AP",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "affi.jpg",
+      "src": "icon-512.jpg",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/jpeg",
+      "purpose": "any maskable"
     }
   ]
 }
+
