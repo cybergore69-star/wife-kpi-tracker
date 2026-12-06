@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KPI Tracker" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Personal KPI & Commission</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 40px; max-width: 540px; margin: 0 auto; }
+
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 1.2rem; font-weight: 700; }
+    .sync-badge { font-size: 0.72rem; padding: 4px 10px; border-radius: 999px; background: #334155; color: var(--muted); font-weight: 600; }
+    .sync-badge.online { background: rgba(34,197,94,0.15); color: var(--green); }
+    .sync-badge.local { background: rgba(245,158,11,0.15); color: var(--amber); }
+
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .control-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .control-box label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .control-box input { width: 100%; background: transparent; border: none; color: var(--text); font-size: 0.95rem; font-weight: 600; outline: none; }
+
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .summary-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .summary-card.full { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
+    .summary-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .summary-value { font-size: 1.6rem; font-weight: 800; }
+    .status-pill { font-size: 0.75rem; font-weight: 700; padding: 5px 10px; border-radius: 8px; }
+    .on-track { background: rgba(34,197,94,0.18); color: var(--green); }
+    .below-target { background: rgba(239,68,68,0.18); color: var(--red); }
+
+    .section-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 18px 0 10px; font-weight: 700; }
+
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .kpi-name { font-weight: 700; font-size: 1rem; }
+    .kpi-meta { font-size: 0.75rem; color: var(--muted); }
+    .kpi-score { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+
+    .input-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .input-row.three { grid-template-columns: repeat(3, 1fr); }
+    .field { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .field label { display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 2px; }
+    .field input { width: 100%; background: transparent; border: none; color: var(--text); font-size: 1rem; font-weight: 700; outline: none; }
+
+    .progress-bar { height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s ease; }
+
+    .actions { display: flex; gap: 10px; margin-top: 18px; }
+    button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .btn-reset { background: #334155; color: var(--text); }
+    .btn-copy { background: var(--accent); color: #0f172a; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KPI & Commission</h1>
+    <span id="syncStatus" class="sync-badge local">Local Mode</span>
+  </header>
+
+  <div class="controls">
+    <div class="control-box">
+      <label for="monthKey">Rekod Bulan</label>
+      <input type="month" id="monthKey" />
+    </div>
+    <div class="control-box">
+      <label for="asOfDate">As Of Date</label>
+      <input type="date" id="asOfDate" />
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card full">
+      <div>
+        <div class="summary-label">KPI TOTAL (80%)</div>
+        <div class="summary-value" id="kpiTotalDisplay">0.0%</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="summary-label">Prorated Target: <strong id="proratedDisplay">0%</strong></div>
+        <span id="statusPill" class="status-pill below-target">BELOW TARGET</span>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-label">CD ONE (20%)</div>
+      <div class="summary-value" id="cdOneDisplay" style="color:var(--green)">0.0%</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">GRAND TOTAL (100%)</div>
+      <div class="summary-value" id="grandTotalDisplay" style="color:var(--accent)">0.0%</div>
+    </div>
+  </div>
+
+  <div class="section-title">KPI Utama (80%)</div>
+  <div id="kpiContainer"></div>
+
+  <div class="section-title">Quarterly Commission (20%)</div>
+  <div id="commContainer"></div>
+
+  <div class="actions">
+    <button class="btn-reset" id="resetBtn">Reset Bulan Ini</button>
+    <button class="btn-copy" id="copyBtn">Salin Ringkasan</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // =========================================================================
+    // TAMPAL CONFIG FIREBASE PROJEK BAHARU DI SINI (ASING DARIPADA PROJEK JPJ)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "PASTE_API_KEY",
+      authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://PASTE_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "PASTE_PROJECT_ID",
+      storageBucket: "PASTE_PROJECT_ID.appspot.com",
+      messagingSenderId: "PASTE_SENDER_ID",
+      appId: "PASTE_APP_ID"
+    };
+
+    const isFirebaseConfigured = firebaseConfig.apiKey !== "PASTE_API_KEY";
+    let db = null;
+    const syncStatusEl = document.getElementById("syncStatus");
+
+    if (isFirebaseConfigured) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+        syncStatusEl.textContent = "Cloud Synced";
+        syncStatusEl.className = "sync-badge online";
+      } catch (e) {
+        console.error("Firebase init error:", e);
+      }
+    }
+
+    const CATEGORIES = [
+      { key: "ga", label: "GA", weight: 30, defaultTarget: 65, group: "kpi" },
+      { key: "hvp", label: "HVP", weight: 20, defaultTarget: 33, group: "kpi" },
+      { key: "fiber", label: "FIBER", weight: 20, defaultTarget: 7, group: "kpi", hasLeads: true },
+      { key: "fwa", label: "FWA", weight: 20, defaultTarget: 10, group: "kpi" },
+      { key: "vas", label: "VAS", weight: 10, defaultTarget: 30, group: "kpi" },
+      { key: "cdone", label: "CD ONE", weight: 20, defaultTarget: 11, group: "comm" }
+    ];
+
+    const monthInput = document.getElementById("monthKey");
+    const asOfInput = document.getElementById("asOfDate");
+    const today = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const currentMonth = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`;
+    const currentDate = `${currentMonth}-${pad(today.getDate())}`;
+
+    monthInput.value = currentMonth;
+    asOfInput.value = currentDate;
+
+    function getDefaultState() {
+      const state = { asOfDate: asOfInput.value };
+      CATEGORIES.forEach(c => {
+        state[c.key] = { actual: 0, target: c.defaultTarget };
+        if (c.hasLeads) state[c.key].leads = 0;
+      });
+      return state;
+    }
+
+    let state = getDefaultState();
+    let unsubscribe = null;
+
+    function buildUI() {
+      const kpiContainer = document.getElementById("kpiContainer");
+      const commContainer = document.getElementById("commContainer");
+      kpiContainer.innerHTML = "";
+      commContainer.innerHTML = "";
+
+      CATEGORIES.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "kpi-card";
+        card.innerHTML = `
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-name">${c.label} (${c.weight}%)</div>
+              <div class="kpi-meta" id="meta-${c.key}">1 ${c.label} = 0.00%</div>
+            </div>
+            <div class="kpi-score" id="score-${c.key}">0.0%</div>
+          </div>
+          <div class="input-row ${c.hasLeads ? "three" : ""}">
+            ${c.hasLeads ? `
+              <div class="field">
+                <label>Leads</label>
+                <input type="number" min="0" inputmode="numeric" id="leads-${c.key}" />
+              </div>` : ""}
+            <div class="field">
+              <label>Actual</label>
+              <input type="number" min="0" inputmode="numeric" id="actual-${c.key}" />
+            </div>
+            <div class="field">
+              <label>Target</label>
+              <input type="number" min="1" inputmode="numeric" id="target-${c.key}" />
+            </div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="bar-${c.key}" style="width:0%"></div></div>
+        `;
+        (c.group === "kpi" ? kpiContainer : commContainer).appendChild(card);
+
+        ["actual", "target", ...(c.hasLeads ? ["leads"] : [])].forEach(field => {
+          document.getElementById(`${field}-${c.key}`).addEventListener("input", (e) => {
+            state[c.key][field] = Math.max(0, Number(e.target.value) || 0);
+            recalculate();
+            saveData();
+          });
+        });
+      });
+    }
+
+    function syncInputsFromState() {
+      if (state.asOfDate) asOfInput.value = state.asOfDate;
+      CATEGORIES.forEach(c => {
+        const item = state[c.key] || { actual: 0, target: c.defaultTarget, leads: 0 };
+        document.getElementById(`actual-${c.key}`).value = item.actual;
+        document.getElementById(`target-${c.key}`).value = item.target;
+        if (c.hasLeads) document.getElementById(`leads-${c.key}`).value = item.leads || 0;
+      });
+      recalculate();
+    }
+
+    function recalculate() {
+      let kpiTotal = 0;
+      let cdOneScore = 0;
+
+      CATEGORIES.forEach(c => {
+        const { actual, target, leads } = state[c.key];
+        const unitVal = target > 0 ? (c.weight / target) : 0;
+        const score = target > 0 ? (actual / target) * c.weight : 0;
+        const pct = target > 0 ? Math.min(100, (actual / target) * 100) : 0;
+
+        let metaText = `1 ${c.label} = ${unitVal.toFixed(2)}%`;
+        if (c.hasLeads) {
+          const conv = leads > 0 ? ((actual / leads) * 100).toFixed(0) : 0;
+          metaText += ` • Conv: ${conv}%`;
+        }
+
+        document.getElementById(`meta-${c.key}`).textContent = metaText;
+        document.getElementById(`score-${c.key}`).textContent = `${score.toFixed(1)}%`;
+        document.getElementById(`bar-${c.key}`).style.width = `${pct}%`;
+
+        if (c.group === "kpi") kpiTotal += score;
+        else cdOneScore = score;
+      });
+
+      const d = new Date(asOfInput.value || currentDate);
+      const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      const prorated = (d.getDate() / daysInMonth) * 100;
+
+      document.getElementById("kpiTotalDisplay").textContent = `${kpiTotal.toFixed(1)}%`;
+      document.getElementById("cdOneDisplay").textContent = `${cdOneScore.toFixed(1)}%`;
+      document.getElementById("grandTotalDisplay").textContent = `${(kpiTotal + cdOneScore).toFixed(1)}%`;
+      document.getElementById("proratedDisplay").textContent = `${Math.round(prorated)}%`;
+
+      const pill = document.getElementById("statusPill");
+      if (kpiTotal >= prorated) {
+        pill.textContent = "ON TRACK";
+        pill.className = "status-pill on-track";
+      } else {
+        pill.textContent = "BELOW TARGET";
+        pill.className = "status-pill below-target";
+      }
+    }
+
+    function storageKey() {
+      return `personal_kpi_${monthInput.value}`;
+    }
+
+    function saveData() {
+      state.asOfDate = asOfInput.value;
+      localStorage.setItem(storageKey(), JSON.stringify(state));
+      if (db) {
+        set(ref(db, `kpi_months/${monthInput.value}`), state).catch(console.error);
+      }
+    }
+
+    function loadMonthData() {
+      if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+      const local = localStorage.getItem(storageKey());
+      state = local ? JSON.parse(local) : getDefaultState();
+      syncInputsFromState();
+
+      if (db) {
+        const monthRef = ref(db, `kpi_months/${monthInput.value}`);
+        unsubscribe = onValue(monthRef, (snap) => {
+          if (snap.exists()) {
+            state = snap.val();
+            localStorage.setItem(storageKey(), JSON.stringify(state));
+            syncInputsFromState();
+          }
+        });
+      }
+    }
+
+    monthInput.addEventListener("change", loadMonthData);
+    asOfInput.addEventListener("change", () => { recalculate(); saveData(); });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm(`Reset semua angka Actual untuk bulan ${monthInput.value}?`)) {
+        state = getDefaultState();
+        syncInputsFromState();
+        saveData();
+      }
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const lines = [
+        `📊 KPI Update (${asOfInput.value})`,
+        ...CATEGORIES.map(c => `• ${c.label}: ${state[c.key].actual}/${state[c.key].target}`),
+        `✅ KPI Total (80%): ${document.getElementById("kpiTotalDisplay").textContent}`,
+        `💰 CD ONE (20%): ${document.getElementById("cdOneDisplay").textContent}`
+      ];
+      navigator.clipboard.writeText(lines.join("\n"));
+      alert("Ringkasan KPI disalin!");
+    });
+
+    buildUI();
+    loadMonthData();
+  </script>
+</body>
+</html>
