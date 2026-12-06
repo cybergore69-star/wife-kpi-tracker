@@ -13,6 +13,7 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
+      --card-soft: #162032;
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -22,49 +23,88 @@
       --red: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 40px; max-width: 540px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 48px; max-width: 540px; margin: 0 auto; }
 
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    h1 { font-size: 1.2rem; font-weight: 700; }
-    .sync-badge { font-size: 0.72rem; padding: 4px 10px; border-radius: 999px; background: #334155; color: var(--muted); font-weight: 600; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    h1 { font-size: 1.15rem; font-weight: 700; }
+    .sync-badge { font-size: 0.7rem; padding: 4px 10px; border-radius: 999px; background: #334155; color: var(--muted); font-weight: 600; }
     .sync-badge.online { background: rgba(34,197,94,0.15); color: var(--green); }
     .sync-badge.local { background: rgba(245,158,11,0.15); color: var(--amber); }
 
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .control-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-    .control-box label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .control-box input { width: 100%; background: transparent; border: none; color: var(--text); font-size: 0.95rem; font-weight: 600; outline: none; }
+    /* Navigation Tabs */
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); padding: 5px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 16px; }
+    .tab-btn { padding: 10px; border: none; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.15s; }
+    .tab-btn.active { background: var(--accent); color: #0f172a; }
 
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Date / Month Controls */
+    .date-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .nav-arrow { width: 42px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 1.1rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .date-box { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 6px 12px; }
+    .date-box label { display: block; font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .date-box input { width: 100%; background: transparent; border: none; color: var(--text); font-size: 0.95rem; font-weight: 700; outline: none; }
+
+    /* Daily Strip */
+    .daily-strip { background: var(--card-soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 0.82rem; }
+    .daily-strip strong { color: var(--accent); font-size: 0.95rem; }
+
+    /* Daily Input Cards */
+    .daily-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+    .daily-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .daily-info .name { font-weight: 700; font-size: 0.95rem; }
+    .daily-info .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .stepper { display: flex; align-items: center; gap: 6px; }
+    .step-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+    .step-btn.plus { background: rgba(56,189,248,0.15); border-color: var(--accent); color: var(--accent); }
+    .step-input { width: 54px; height: 36px; text-align: center; background: #0f172a; border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 1rem; font-weight: 700; outline: none; }
+
+    .sub-row { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+
+    /* Summary Cards */
     .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .summary-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
     .summary-card.full { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
-    .summary-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
-    .summary-value { font-size: 1.6rem; font-weight: 800; }
-    .status-pill { font-size: 0.75rem; font-weight: 700; padding: 5px 10px; border-radius: 8px; }
+    .summary-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
+    .summary-value { font-size: 1.55rem; font-weight: 800; }
+    .status-pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 5px 10px; border-radius: 8px; margin-top: 4px; }
     .on-track { background: rgba(34,197,94,0.18); color: var(--green); }
     .below-target { background: rgba(239,68,68,0.18); color: var(--red); }
 
-    .section-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 18px 0 10px; font-weight: 700; }
+    .section-title { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 18px 0 10px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
 
-    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
-    .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .kpi-name { font-weight: 700; font-size: 1rem; }
-    .kpi-meta { font-size: 0.75rem; color: var(--muted); }
+    /* Monthly Breakdown Cards */
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .kpi-name { font-weight: 700; font-size: 0.95rem; }
+    .kpi-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
     .kpi-score { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
 
-    .input-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .input-row.three { grid-template-columns: repeat(3, 1fr); }
-    .field { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
-    .field label { display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 2px; }
-    .field input { width: 100%; background: transparent; border: none; color: var(--text); font-size: 1rem; font-weight: 700; outline: none; }
+    .stats-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; }
+    .target-edit { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+    .target-edit input { width: 58px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-weight: 700; text-align: center; font-size: 0.85rem; }
 
-    .progress-bar { height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .progress-bar { height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s ease; }
 
-    .actions { display: flex; gap: 10px; margin-top: 18px; }
-    button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
-    .btn-reset { background: #334155; color: var(--text); }
-    .btn-copy { background: var(--accent); color: #0f172a; }
+    /* Daily Log Table */
+    .log-list { display: flex; flex-direction: column; gap: 8px; }
+    .log-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; transition: border-color 0.15s; }
+    .log-item:active { border-color: var(--accent); }
+    .log-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .log-date { font-weight: 700; font-size: 0.88rem; }
+    .log-badge { font-size: 0.72rem; color: var(--accent); font-weight: 700; }
+    .log-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { font-size: 0.7rem; background: #0f172a; border: 1px solid var(--border); padding: 3px 7px; border-radius: 6px; color: var(--muted); }
+    .pill b { color: var(--text); }
+    .empty-log { text-align: center; padding: 20px; color: var(--muted); font-size: 0.85rem; background: var(--card-soft); border-radius: 12px; border: 1px dashed var(--border); }
+
+    .actions { display: flex; gap: 10px; margin-top: 16px; }
+    button.action-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .btn-primary { background: var(--accent); color: #0f172a; }
   </style>
 </head>
 <body>
@@ -74,82 +114,106 @@
     <span id="syncStatus" class="sync-badge local">Local Mode</span>
   </header>
 
-  <div class="controls">
-    <div class="control-box">
-      <label for="monthKey">Rekod Bulan</label>
-      <input type="month" id="monthKey" />
+  <div class="tabs">
+    <button class="tab-btn active" id="tabDaily">Rekod Harian</button>
+    <button class="tab-btn" id="tabMonthly">Ringkasan Bulanan</button>
+  </div>
+
+  <!-- ==================== PAGE 1: HARIAN ==================== -->
+  <div id="pageDaily" class="page active">
+    <div class="date-bar">
+      <button class="nav-arrow" id="prevDay" aria-label="Hari sebelum">&lsaquo;</button>
+      <div class="date-box">
+        <label for="dateInput">Tarikh Rekod</label>
+        <input type="date" id="dateInput" />
+      </div>
+      <button class="nav-arrow" id="nextDay" aria-label="Hari selepas">&rsaquo;</button>
     </div>
-    <div class="control-box">
-      <label for="asOfDate">As Of Date</label>
-      <input type="date" id="asOfDate" />
+
+    <div class="daily-strip">
+      <span>Sumbangan KPI Hari Ini:</span>
+      <strong id="dailyContribution">+0.0%</strong>
+    </div>
+
+    <div id="dailyCards"></div>
+
+    <div class="actions">
+      <button class="action-btn btn-secondary" id="clearDayBtn">Kosongkan Hari Ini</button>
+      <button class="action-btn btn-primary" id="goMonthlyBtn">Lihat Total Bulanan &rarr;</button>
     </div>
   </div>
 
-  <div class="summary-grid">
-    <div class="summary-card full">
-      <div>
-        <div class="summary-label">KPI TOTAL (80%)</div>
-        <div class="summary-value" id="kpiTotalDisplay">0.0%</div>
-      </div>
-      <div style="text-align:right;">
-        <div class="summary-label">Prorated Target: <strong id="proratedDisplay">0%</strong></div>
-        <span id="statusPill" class="status-pill below-target">BELOW TARGET</span>
+  <!-- ==================== PAGE 2: BULANAN ==================== -->
+  <div id="pageMonthly" class="page">
+    <div class="date-bar">
+      <div class="date-box">
+        <label for="monthInput">Pilih Bulan</label>
+        <input type="month" id="monthInput" />
       </div>
     </div>
 
-    <div class="summary-card">
-      <div class="summary-label">CD ONE (20%)</div>
-      <div class="summary-value" id="cdOneDisplay" style="color:var(--green)">0.0%</div>
+    <div class="summary-grid">
+      <div class="summary-card full">
+        <div>
+          <div class="summary-label">KPI TOTAL (80%)</div>
+          <div class="summary-value" id="kpiTotalDisplay">0.0%</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="summary-label" id="proratedLabel">Prorated: 0%</div>
+          <span id="statusPill" class="status-pill below-target">BELOW TARGET</span>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-label">CD ONE (20%)</div>
+        <div class="summary-value" id="cdOneDisplay" style="color:var(--green)">0.0%</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">GRAND TOTAL (100%)</div>
+        <div class="summary-value" id="grandTotalDisplay" style="color:var(--accent)">0.0%</div>
+      </div>
     </div>
-    <div class="summary-card">
-      <div class="summary-label">GRAND TOTAL (100%)</div>
-      <div class="summary-value" id="grandTotalDisplay" style="color:var(--accent)">0.0%</div>
+
+    <div class="section-title">
+      <span>Pecahan Kategori & Target Bulanan</span>
     </div>
-  </div>
+    <div id="monthlyBreakdown"></div>
 
-  <div class="section-title">KPI Utama (80%)</div>
-  <div id="kpiContainer"></div>
+    <div class="actions">
+      <button class="action-btn btn-primary" id="copySummaryBtn">Salin Ringkasan Bulanan</button>
+    </div>
 
-  <div class="section-title">Quarterly Commission (20%)</div>
-  <div id="commContainer"></div>
-
-  <div class="actions">
-    <button class="btn-reset" id="resetBtn">Reset Bulan Ini</button>
-    <button class="btn-copy" id="copyBtn">Salin Ringkasan</button>
+    <div class="section-title">
+      <span>Log Harian Bulan Ini</span>
+      <span id="daysCountLabel" style="font-weight:600; color:var(--accent);">0 hari</span>
+    </div>
+    <div id="dailyLogList" class="log-list"></div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // =========================================================================
-    // TAMPAL CONFIG FIREBASE PROJEK BAHARU DI SINI (ASING DARIPADA PROJEK JPJ)
-    // =========================================================================
     const firebaseConfig = {
-  apiKey: "AIzaSyA-JVf41Er_zRux370a0iii4LLbpyoKGrc",
-  authDomain: "wife-kpi-tracker.firebaseapp.com",
-  databaseURL: "https://wife-kpi-tracker-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "wife-kpi-tracker",
-  storageBucket: "wife-kpi-tracker.firebasestorage.app",
-  messagingSenderId: "820279855169",
-  appId: "1:820279855169:web:d23c50f5816a5a6c585ec0",
-  measurementId: "G-VWWCLZZD9W"
-};
+      apiKey: "AIzaSyA-JVf41Er_zRux370a0iii4LLbpyoKGrc",
+      authDomain: "wife-kpi-tracker.firebaseapp.com",
+      databaseURL: "https://wife-kpi-tracker-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "wife-kpi-tracker",
+      storageBucket: "wife-kpi-tracker.firebasestorage.app",
+      messagingSenderId: "820279855169",
+      appId: "1:820279855169:web:d23c50f5816a5a6c585ec0",
+      measurementId: "G-VWWCLZZD9W"
+    };
 
-
-    const isFirebaseConfigured = firebaseConfig.apiKey !== "PASTE_API_KEY";
     let db = null;
     const syncStatusEl = document.getElementById("syncStatus");
-
-    if (isFirebaseConfigured) {
-      try {
-        const app = initializeApp(firebaseConfig);
-        db = getDatabase(app);
-        syncStatusEl.textContent = "Cloud Synced";
-        syncStatusEl.className = "sync-badge online";
-      } catch (e) {
-        console.error("Firebase init error:", e);
-      }
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+      syncStatusEl.textContent = "Cloud Synced";
+      syncStatusEl.className = "sync-badge online";
+    } catch (e) {
+      console.error("Firebase init error:", e);
     }
 
     const CATEGORIES = [
@@ -161,117 +225,304 @@
       { key: "cdone", label: "CD ONE", weight: 20, defaultTarget: 11, group: "comm" }
     ];
 
-    const monthInput = document.getElementById("monthKey");
-    const asOfInput = document.getElementById("asOfDate");
-    const today = new Date();
     const pad = (n) => String(n).padStart(2, "0");
-    const currentMonth = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`;
-    const currentDate = `${currentMonth}-${pad(today.getDate())}`;
+    const todayObj = new Date();
+    const todayStr = `${todayObj.getFullYear()}-${pad(todayObj.getMonth() + 1)}-${pad(todayObj.getDate())}`;
+    const todayMonth = todayStr.slice(0, 7);
 
-    monthInput.value = currentMonth;
-    asOfInput.value = currentDate;
-
-    function getDefaultState() {
-      const state = { asOfDate: asOfInput.value };
-      CATEGORIES.forEach(c => {
-        state[c.key] = { actual: 0, target: c.defaultTarget };
-        if (c.hasLeads) state[c.key].leads = 0;
-      });
-      return state;
-    }
-
-    let state = getDefaultState();
+    let activeDate = todayStr;
+    let activeMonth = todayMonth;
+    let monthData = createEmptyMonthData();
     let unsubscribe = null;
 
-    function buildUI() {
-      const kpiContainer = document.getElementById("kpiContainer");
-      const commContainer = document.getElementById("commContainer");
-      kpiContainer.innerHTML = "";
-      commContainer.innerHTML = "";
+    const dateInput = document.getElementById("dateInput");
+    const monthInput = document.getElementById("monthInput");
+    dateInput.value = activeDate;
+    monthInput.value = activeMonth;
+
+    function createDefaultTargets() {
+      const t = {};
+      CATEGORIES.forEach(c => t[c.key] = c.defaultTarget);
+      return t;
+    }
+
+    function createEmptyDay() {
+      const d = {};
+      CATEGORIES.forEach(c => {
+        d[c.key] = 0;
+        if (c.hasLeads) d[`${c.key}_leads`] = 0;
+      });
+      return d;
+    }
+
+    function createEmptyMonthData() {
+      return { targets: createDefaultTargets(), days: {} };
+    }
+
+    function getDayData(dateStr) {
+      const existing = (monthData.days && monthData.days[dateStr]) || {};
+      return { ...createEmptyDay(), ...existing };
+    }
+
+    function storageKey(m) {
+      return `wife_kpi_daily_${m}`;
+    }
+
+    function saveMonthData() {
+      localStorage.setItem(storageKey(activeMonth), JSON.stringify(monthData));
+      if (db) {
+        set(ref(db, `kpi_daily_v2/${activeMonth}`), monthData).catch(console.error);
+      }
+    }
+
+    function subscribeMonth(monthStr) {
+      if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+      activeMonth = monthStr;
+      monthInput.value = monthStr;
+
+      const local = localStorage.getItem(storageKey(monthStr));
+      monthData = local ? normalizeMonthData(JSON.parse(local)) : createEmptyMonthData();
+      renderAll();
+
+      if (db) {
+        const mRef = ref(db, `kpi_daily_v2/${monthStr}`);
+        unsubscribe = onValue(mRef, (snap) => {
+          if (snap.exists()) {
+            monthData = normalizeMonthData(snap.val());
+            localStorage.setItem(storageKey(monthStr), JSON.stringify(monthData));
+            renderAll();
+          }
+        });
+      }
+    }
+
+    function normalizeMonthData(raw) {
+      return {
+        targets: { ...createDefaultTargets(), ...(raw?.targets || {}) },
+        days: raw?.days || {}
+      };
+    }
+
+    // ==================== TAB SWITCHING ====================
+    const tabDaily = document.getElementById("tabDaily");
+    const tabMonthly = document.getElementById("tabMonthly");
+    const pageDaily = document.getElementById("pageDaily");
+    const pageMonthly = document.getElementById("pageMonthly");
+
+    function switchTab(tab) {
+      const isDaily = tab === "daily";
+      tabDaily.classList.toggle("active", isDaily);
+      tabMonthly.classList.toggle("active", !isDaily);
+      pageDaily.classList.toggle("active", isDaily);
+      pageMonthly.classList.toggle("active", !isDaily);
+      renderAll();
+    }
+
+    tabDaily.addEventListener("click", () => switchTab("daily"));
+    tabMonthly.addEventListener("click", () => switchTab("monthly"));
+    document.getElementById("goMonthlyBtn").addEventListener("click", () => switchTab("monthly"));
+
+    // ==================== DATE NAVIGATION ====================
+    function setDate(newDateStr) {
+      activeDate = newDateStr;
+      dateInput.value = activeDate;
+      const newMonth = activeDate.slice(0, 7);
+      if (newMonth !== activeMonth) {
+        subscribeMonth(newMonth);
+      } else {
+        renderDaily();
+      }
+    }
+
+    function shiftDay(delta) {
+      const [y, m, d] = activeDate.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + delta);
+      setDate(`${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`);
+    }
+
+    dateInput.addEventListener("change", (e) => { if (e.target.value) setDate(e.target.value); });
+    document.getElementById("prevDay").addEventListener("click", () => shiftDay(-1));
+    document.getElementById("nextDay").addEventListener("click", () => shiftDay(1));
+
+    monthInput.addEventListener("change", (e) => {
+      if (!e.target.value) return;
+      const m = e.target.value;
+      activeDate = (m === todayMonth) ? todayStr : `${m}-01`;
+      dateInput.value = activeDate;
+      subscribeMonth(m);
+    });
+
+    // ==================== RENDER DAILY PAGE ====================
+    function updateDayField(field, value) {
+      const cleanVal = Math.max(0, Number(value) || 0);
+      if (!monthData.days) monthData.days = {};
+      const dayObj = getDayData(activeDate);
+      dayObj[field] = cleanVal;
+      monthData.days[activeDate] = dayObj;
+      saveMonthData();
+      renderAll();
+    }
+
+    function renderDaily() {
+      const container = document.getElementById("dailyCards");
+      const dayObj = getDayData(activeDate);
+      const totals = computeMonthlyTotals();
+      let todayKpiPct = 0;
+
+      container.innerHTML = "";
+      CATEGORIES.forEach(c => {
+        const val = dayObj[c.key] || 0;
+        const target = monthData.targets[c.key] || c.defaultTarget;
+        const unitVal = target > 0 ? (c.weight / target) : 0;
+        if (c.group === "kpi") todayKpiPct += val * unitVal;
+
+        const card = document.createElement("div");
+        card.className = "daily-card";
+        card.innerHTML = `
+          <div class="daily-row">
+            <div class="daily-info">
+              <div class="name">${c.label} <span style="color:var(--muted);font-weight:500;font-size:0.78rem;">(${c.weight}%)</span></div>
+              <div class="sub">Bulan ini: <b>${totals[c.key]}</b> / ${target} &bull; 1 unit = ${unitVal.toFixed(2)}%</div>
+            </div>
+            <div class="stepper">
+              <button class="step-btn minus" data-field="${c.key}">&minus;</button>
+              <input class="step-input" type="number" min="0" inputmode="numeric" value="${val}" data-field="${c.key}" />
+              <button class="step-btn plus" data-field="${c.key}">+</button>
+            </div>
+          </div>
+          ${c.hasLeads ? `
+          <div class="daily-row sub-row">
+            <div class="daily-info">
+              <div class="name" style="font-size:0.85rem; color:var(--muted);">FIBER Leads</div>
+              <div class="sub">Jumlah Leads bulan ini: <b>${totals.fiber_leads}</b></div>
+            </div>
+            <div class="stepper">
+              <button class="step-btn minus" data-field="fiber_leads">&minus;</button>
+              <input class="step-input" type="number" min="0" inputmode="numeric" value="${dayObj.fiber_leads || 0}" data-field="fiber_leads" />
+              <button class="step-btn plus" data-field="fiber_leads">+</button>
+            </div>
+          </div>` : ""}
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById("dailyContribution").textContent = `+${todayKpiPct.toFixed(2)}%`;
+
+      container.querySelectorAll(".step-btn.minus").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const f = btn.dataset.field;
+          updateDayField(f, (getDayData(activeDate)[f] || 0) - 1);
+        });
+      });
+      container.querySelectorAll(".step-btn.plus").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const f = btn.dataset.field;
+          updateDayField(f, (getDayData(activeDate)[f] || 0) + 1);
+        });
+      });
+      container.querySelectorAll(".step-input").forEach(inp => {
+        inp.addEventListener("change", () => updateDayField(inp.dataset.field, inp.value));
+      });
+    }
+
+    document.getElementById("clearDayBtn").addEventListener("click", () => {
+      if (confirm(`Kosongkan semua rekod untuk tarikh ${activeDate}?`)) {
+        if (monthData.days && monthData.days[activeDate]) {
+          delete monthData.days[activeDate];
+          saveMonthData();
+          renderAll();
+        }
+      }
+    });
+
+    // ==================== COMPUTE & RENDER MONTHLY PAGE ====================
+    function computeMonthlyTotals() {
+      const totals = createEmptyDay();
+      const days = monthData.days || {};
+      Object.values(days).forEach(dayObj => {
+        CATEGORIES.forEach(c => {
+          totals[c.key] += Number(dayObj[c.key]) || 0;
+          if (c.hasLeads) totals[`${c.key}_leads`] += Number(dayObj[`${c.key}_leads`]) || 0;
+        });
+      });
+      return totals;
+    }
+
+    function renderMonthly() {
+      const totals = computeMonthlyTotals();
+      let kpiTotal = 0;
+      let cdOneScore = 0;
+
+      const breakdownEl = document.getElementById("monthlyBreakdown");
+      breakdownEl.innerHTML = "";
 
       CATEGORIES.forEach(c => {
+        const actual = totals[c.key];
+        const target = monthData.targets[c.key] || c.defaultTarget;
+        const unitVal = target > 0 ? (c.weight / target) : 0;
+        const score = target > 0 ? (actual / target) * c.weight : 0;
+        const pct = target > 0 ? Math.min(100, (actual / target) * 100) : 0;
+
+        if (c.group === "kpi") kpiTotal += score;
+        else cdOneScore = score;
+
+        let extraMeta = `1 ${c.label} = ${unitVal.toFixed(2)}%`;
+        if (c.hasLeads) {
+          const leads = totals.fiber_leads;
+          const conv = leads > 0 ? ((actual / leads) * 100).toFixed(0) : 0;
+          extraMeta += ` &bull; Leads: ${leads} (Conv ${conv}%)`;
+        }
+
         const card = document.createElement("div");
         card.className = "kpi-card";
         card.innerHTML = `
           <div class="kpi-top">
             <div>
               <div class="kpi-name">${c.label} (${c.weight}%)</div>
-              <div class="kpi-meta" id="meta-${c.key}">1 ${c.label} = 0.00%</div>
+              <div class="kpi-meta">${extraMeta}</div>
             </div>
-            <div class="kpi-score" id="score-${c.key}">0.0%</div>
+            <div class="kpi-score" style="${c.group === "comm" ? "color:var(--green)" : ""}">${score.toFixed(1)}%</div>
           </div>
-          <div class="input-row ${c.hasLeads ? "three" : ""}">
-            ${c.hasLeads ? `
-              <div class="field">
-                <label>Leads</label>
-                <input type="number" min="0" inputmode="numeric" id="leads-${c.key}" />
-              </div>` : ""}
-            <div class="field">
-              <label>Actual</label>
-              <input type="number" min="0" inputmode="numeric" id="actual-${c.key}" />
-            </div>
-            <div class="field">
-              <label>Target</label>
-              <input type="number" min="1" inputmode="numeric" id="target-${c.key}" />
+          <div class="stats-row">
+            <div>Total Actual: <strong style="color:var(--text);font-size:0.95rem;">${actual}</strong></div>
+            <div class="target-edit">
+              <span>Target:</span>
+              <input type="number" min="1" inputmode="numeric" value="${target}" data-target="${c.key}" />
             </div>
           </div>
-          <div class="progress-bar"><div class="progress-fill" id="bar-${c.key}" style="width:0%"></div></div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:${pct}%; ${c.group === "comm" ? "background:var(--green)" : ""}"></div>
+          </div>
         `;
-        (c.group === "kpi" ? kpiContainer : commContainer).appendChild(card);
+        breakdownEl.appendChild(card);
+      });
 
-        ["actual", "target", ...(c.hasLeads ? ["leads"] : [])].forEach(field => {
-          document.getElementById(`${field}-${c.key}`).addEventListener("input", (e) => {
-            state[c.key][field] = Math.max(0, Number(e.target.value) || 0);
-            recalculate();
-            saveData();
-          });
+      breakdownEl.querySelectorAll("input[data-target]").forEach(inp => {
+        inp.addEventListener("change", () => {
+          const key = inp.dataset.target;
+          monthData.targets[key] = Math.max(1, Number(inp.value) || 1);
+          saveMonthData();
+          renderAll();
         });
       });
-    }
 
-    function syncInputsFromState() {
-      if (state.asOfDate) asOfInput.value = state.asOfDate;
-      CATEGORIES.forEach(c => {
-        const item = state[c.key] || { actual: 0, target: c.defaultTarget, leads: 0 };
-        document.getElementById(`actual-${c.key}`).value = item.actual;
-        document.getElementById(`target-${c.key}`).value = item.target;
-        if (c.hasLeads) document.getElementById(`leads-${c.key}`).value = item.leads || 0;
-      });
-      recalculate();
-    }
-
-    function recalculate() {
-      let kpiTotal = 0;
-      let cdOneScore = 0;
-
-      CATEGORIES.forEach(c => {
-        const { actual, target, leads } = state[c.key];
-        const unitVal = target > 0 ? (c.weight / target) : 0;
-        const score = target > 0 ? (actual / target) * c.weight : 0;
-        const pct = target > 0 ? Math.min(100, (actual / target) * 100) : 0;
-
-        let metaText = `1 ${c.label} = ${unitVal.toFixed(2)}%`;
-        if (c.hasLeads) {
-          const conv = leads > 0 ? ((actual / leads) * 100).toFixed(0) : 0;
-          metaText += ` • Conv: ${conv}%`;
-        }
-
-        document.getElementById(`meta-${c.key}`).textContent = metaText;
-        document.getElementById(`score-${c.key}`).textContent = `${score.toFixed(1)}%`;
-        document.getElementById(`bar-${c.key}`).style.width = `${pct}%`;
-
-        if (c.group === "kpi") kpiTotal += score;
-        else cdOneScore = score;
-      });
-
-      const d = new Date(asOfInput.value || currentDate);
-      const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-      const prorated = (d.getDate() / daysInMonth) * 100;
+      // Prorated Target calculation
+      const [y, m] = activeMonth.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      let prorated = 100;
+      let proratedText = "Sasaran Penuh: 100%";
+      if (activeMonth === todayMonth) {
+        prorated = (todayObj.getDate() / daysInMonth) * 100;
+        proratedText = `Prorated (${todayObj.getDate()}/${daysInMonth}): ${Math.round(prorated)}%`;
+      } else if (activeMonth > todayMonth) {
+        prorated = 0;
+        proratedText = "Prorated: 0%";
+      }
 
       document.getElementById("kpiTotalDisplay").textContent = `${kpiTotal.toFixed(1)}%`;
       document.getElementById("cdOneDisplay").textContent = `${cdOneScore.toFixed(1)}%`;
       document.getElementById("grandTotalDisplay").textContent = `${(kpiTotal + cdOneScore).toFixed(1)}%`;
-      document.getElementById("proratedDisplay").textContent = `${Math.round(prorated)}%`;
+      document.getElementById("proratedLabel").textContent = proratedText;
 
       const pill = document.getElementById("statusPill");
       if (kpiTotal >= prorated) {
@@ -281,62 +532,77 @@
         pill.textContent = "BELOW TARGET";
         pill.className = "status-pill below-target";
       }
-    }
 
-    function storageKey() {
-      return `personal_kpi_${monthInput.value}`;
-    }
+      // Render Daily Log List
+      const logListEl = document.getElementById("dailyLogList");
+      const entries = Object.entries(monthData.days || {})
+        .filter(([_, d]) => {
+          const sum = (d.ga||0)+(d.hvp||0)+(d.fiber||0)+(d.fiber_leads||0)+(d.fwa||0)+(d.vas||0)+(d.cdone||0);
+          return sum > 0;
+        })
+        .sort((a, b) => b[0].localeCompare(a[0])); // Latest date first
 
-    function saveData() {
-      state.asOfDate = asOfInput.value;
-      localStorage.setItem(storageKey(), JSON.stringify(state));
-      if (db) {
-        set(ref(db, `kpi_months/${monthInput.value}`), state).catch(console.error);
-      }
-    }
+      document.getElementById("daysCountLabel").textContent = `${entries.length} hari direkod`;
 
-    function loadMonthData() {
-      if (unsubscribe) { unsubscribe(); unsubscribe = null; }
-      const local = localStorage.getItem(storageKey());
-      state = local ? JSON.parse(local) : getDefaultState();
-      syncInputsFromState();
+      if (entries.length === 0) {
+        logListEl.innerHTML = `<div class="empty-log">Belum ada rekod harian untuk bulan ${activeMonth}.</div>`;
+      } else {
+        logListEl.innerHTML = "";
+        entries.forEach(([dStr, d]) => {
+          let dayPct = 0;
+          CATEGORIES.filter(c => c.group === "kpi").forEach(c => {
+            const t = monthData.targets[c.key] || c.defaultTarget;
+            if (t > 0) dayPct += ((d[c.key] || 0) / t) * c.weight;
+          });
 
-      if (db) {
-        const monthRef = ref(db, `kpi_months/${monthInput.value}`);
-        unsubscribe = onValue(monthRef, (snap) => {
-          if (snap.exists()) {
-            state = snap.val();
-            localStorage.setItem(storageKey(), JSON.stringify(state));
-            syncInputsFromState();
-          }
+          const item = document.createElement("div");
+          item.className = "log-item";
+          item.innerHTML = `
+            <div class="log-head">
+              <span class="log-date">${dStr}</span>
+              <span class="log-badge">+${dayPct.toFixed(1)}% KPI &rsaquo;</span>
+            </div>
+            <div class="log-pills">
+              ${d.ga ? `<span class="pill">GA: <b>${d.ga}</b></span>` : ""}
+              ${d.hvp ? `<span class="pill">HVP: <b>${d.hvp}</b></span>` : ""}
+              ${d.fiber_leads ? `<span class="pill">FBR Leads: <b>${d.fiber_leads}</b></span>` : ""}
+              ${d.fiber ? `<span class="pill">FIBER: <b>${d.fiber}</b></span>` : ""}
+              ${d.fwa ? `<span class="pill">FWA: <b>${d.fwa}</b></span>` : ""}
+              ${d.vas ? `<span class="pill">VAS: <b>${d.vas}</b></span>` : ""}
+              ${d.cdone ? `<span class="pill" style="border-color:var(--green)">CD1: <b>${d.cdone}</b></span>` : ""}
+            </div>
+          `;
+          item.addEventListener("click", () => {
+            setDate(dStr);
+            switchTab("daily");
+          });
+          logListEl.appendChild(item);
         });
       }
     }
 
-    monthInput.addEventListener("change", loadMonthData);
-    asOfInput.addEventListener("change", () => { recalculate(); saveData(); });
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      if (confirm(`Reset semua angka Actual untuk bulan ${monthInput.value}?`)) {
-        state = getDefaultState();
-        syncInputsFromState();
-        saveData();
-      }
-    });
-
-    document.getElementById("copyBtn").addEventListener("click", () => {
+    document.getElementById("copySummaryBtn").addEventListener("click", () => {
+      const totals = computeMonthlyTotals();
       const lines = [
-        `📊 KPI Update (${asOfInput.value})`,
-        ...CATEGORIES.map(c => `• ${c.label}: ${state[c.key].actual}/${state[c.key].target}`),
+        `📊 Ringkasan KPI (${activeMonth})`,
+        ...CATEGORIES.map(c => {
+          const t = monthData.targets[c.key] || c.defaultTarget;
+          const extra = c.hasLeads ? ` (Leads: ${totals.fiber_leads})` : "";
+          return `• ${c.label}: ${totals[c.key]}/${t}${extra}`;
+        }),
         `✅ KPI Total (80%): ${document.getElementById("kpiTotalDisplay").textContent}`,
         `💰 CD ONE (20%): ${document.getElementById("cdOneDisplay").textContent}`
       ];
       navigator.clipboard.writeText(lines.join("\n"));
-      alert("Ringkasan KPI disalin!");
+      alert("Ringkasan bulanan disalin!");
     });
 
-    buildUI();
-    loadMonthData();
+    function renderAll() {
+      renderDaily();
+      renderMonthly();
+    }
+
+    subscribeMonth(activeMonth);
   </script>
 </body>
 </html>
